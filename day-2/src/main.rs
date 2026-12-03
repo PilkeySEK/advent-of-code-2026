@@ -61,8 +61,8 @@ impl Robot {
         let mut waypoints = waypoint_iterator();
         // skip initial red
         waypoints.next();
-        let mut program = self.program.iter();
-        while let Some(next_waypoint) = program.next() {
+        let program = self.program.iter();
+        for next_waypoint in program {
             loop {
                 self.distance_traveled += 1;
                 if waypoints.next().unwrap() == *next_waypoint {
