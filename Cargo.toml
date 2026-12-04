@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["day-1", "day-2", "day-3"]
+members = ["day-1", "day-2", "day-3", "day-4"]
 
 [workspace.lints.clippy]
 pedantic = "warn"
