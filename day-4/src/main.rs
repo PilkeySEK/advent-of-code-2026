@@ -10,6 +10,8 @@ use std::{
 
 use smallvec::{SmallVec, ToSmallVec};
 
+mod part2;
+
 #[derive(PartialEq, Eq, Copy, Clone, Debug)]
 enum BarcodeColor {
     Red,
@@ -63,7 +65,7 @@ impl Barcode {
                     return &full[0..instructions_end_index];
                 }
             }
-            return full;
+            full
         }
         // I failed doing base-6 arithmethic sorry
         fn generate_nones(n: usize) -> impl Iterator<Item = Option<SmallVec<[BarcodeColor; 16]>>> {
@@ -94,10 +96,10 @@ impl Barcode {
             })
         }
         let mut shortest: Option<SmallVec<[BarcodeColor; 16]>> = None;
-        let nones = self.value.iter().fold(
-            0 as usize,
-            |acc, elem| if elem.is_none() { acc + 1 } else { acc },
-        );
+        let nones = self
+            .value
+            .iter()
+            .fold(0, |acc, elem| if elem.is_none() { acc + 1 } else { acc });
         if nones != 0 {
             let mut nones = generate_nones(nones);
             while let Some(Some(nones)) = nones.next() {
@@ -124,16 +126,15 @@ impl Barcode {
                 }
             }
             return shortest.unwrap();
-        } else {
-            let full = {
-                self.value
-                    .iter()
-                    .map(|elem| elem.unwrap())
-                    .collect::<SmallVec<[_; 16]>>()
-            };
-            let instructions = get_instructions(&full);
-            return instructions.to_smallvec();
         }
+        let full = {
+            self.value
+                .iter()
+                .map(|elem| elem.unwrap())
+                .collect::<SmallVec<[_; 16]>>()
+        };
+        let instructions = get_instructions(&full);
+        instructions.to_smallvec()
     }
 }
 
@@ -172,7 +173,7 @@ fn main() {
                     let barcode = Barcode::from_str(line).unwrap();
                     let mut longest_line = longest_line.lock().unwrap();
                     if longest_line.len() < barcode.value.len() {
-                        *longest_line = barcode.value.clone();
+                        (*longest_line).clone_from(&barcode.value);
                     }
                     drop(longest_line);
                     total_number_instructions
@@ -187,6 +188,10 @@ fn main() {
 
     println!("{}", total_number_instructions.load(Ordering::Acquire));
     println!("longest: {:?}", longest_line.lock().unwrap());
+
+    println!("--- PART 2 ---");
+    let input = input.lines().collect::<String>();
+    part2::run(&Barcode::from_str(&input).unwrap());
 }
 
 #[cfg(test)]
